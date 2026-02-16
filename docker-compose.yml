@@ -1,0 +1,109 @@
+version: '3.8'
+
+services:
+  # Bot Support API (FastAPI)
+  support-bot:
+    build:
+      context: ./support-bot-api
+      dockerfile: Dockerfile
+    container_name: chariow-support-bot
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=chariow_bot
+      - DB_USER=chariow
+      - DB_PASSWORD=${POSTGRES_PASSWORD:-ChariowBot2024!}
+      - CHARIOW_API_KEY=${CHARIOW_API_KEY}
+      - CHARIOW_SHOP_SLUG=${CHARIOW_SHOP_SLUG}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - SMTP_HOST=${SMTP_HOST:-smtp.gmail.com}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - SUPPORT_EMAIL=${SUPPORT_EMAIL}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - chariow-network
+    volumes:
+      - ./support-bot-api/.env:/app/.env:ro
+
+  # Admin Panel Frontend (React)
+  admin-panel:
+    build:
+      context: ./admin-panel-frontend
+      dockerfile: Dockerfile
+    container_name: chariow-admin-panel
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - support-bot
+    networks:
+      - chariow-network
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: chariow-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=chariow_bot
+      - POSTGRES_USER=chariow
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-ChariowBot2024!}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chariow -d chariow_bot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - chariow-network
+
+  # n8n (optionnel - pour automatisations futures)
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=${N8N_HOST:-localhost}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - NODE_ENV=production
+      - WEBHOOK_URL=http://${N8N_HOST:-localhost}:5678/
+      - GENERIC_TIMEZONE=Africa/Porto-Novo
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - DB_POSTGRESDB_HOST=postgres
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=chariow_bot
+      - DB_POSTGRESDB_USER=chariow
+      - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD:-ChariowBot2024!}
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - chariow-network
+    profiles:
+      - with-n8n
+
+volumes:
+  n8n_data:
+    driver: local
+  postgres_data:
+    driver: local
+
+networks:
+  chariow-network:
+    driver: bridge

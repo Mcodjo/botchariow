@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Widget - Liens Cliquables</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .instructions {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        .instructions h2 {
+            margin-top: 0;
+            color: #667eea;
+        }
+        .instructions ul {
+            margin: 10px 0;
+        }
+        .instructions li {
+            margin: 8px 0;
+        }
+        code {
+            background: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test du Widget - Liens Cliquables</h1>
+        <p>Page de test pour vérifier que les liens de produits sont bien cliquables dans le widget.</p>
+        
+        <div class="instructions">
+            <h2>📋 Instructions de test</h2>
+            <ol>
+                <li>Cliquez sur l'icône du widget en bas à droite</li>
+                <li>Entrez un email qui n'existe pas (exemple: <code>test@nouveauclient.com</code>)</li>
+                <li>Envoyez un message (exemple: "Bonjour")</li>
+                <li>Le bot devrait afficher la liste des produits disponibles</li>
+                <li><strong>Vérifiez que les liens "Acheter maintenant" sont cliquables et en bleu souligné</strong></li>
+                <li>Cliquez sur un lien pour vérifier qu'il s'ouvre dans un nouvel onglet</li>
+            </ol>
+            
+            <h3>✅ Ce qui devrait fonctionner :</h3>
+            <ul>
+                <li>✓ Les liens doivent être en bleu et soulignés</li>
+                <li>✓ Au survol, le curseur devient une main</li>
+                <li>✓ Le clic ouvre la page de paiement dans un nouvel onglet</li>
+                <li>✓ Pas d'étoiles ** ni de markdown visible</li>
+                <li>✓ Format propre et lisible</li>
+            </ul>
+            
+            <h3>🔗 Backends actifs :</h3>
+            <ul>
+                <li>API FastAPI : <code>http://localhost:8080</code></li>
+                <li>Widget Dev : <code>http://localhost:5173</code></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Widget Script -->
+    <script type="module">
+        import ChatWidget from './src/components/ChatWidget.jsx'
+        import { createRoot } from 'react-dom/client'
+        import { createElement } from 'react'
+
+        const config = {
+            webhookUrl: 'http://localhost:8080/webhook/support-chat',
+            botName: 'Support Bot',
+            shopName: 'Chariow',
+            primaryColor: '#9333ea',
+            welcomeMessage: '👋 Bienvenue ! Je suis votre assistant support. Pour commencer, entrez votre email.'
+        }
+
+        const container = document.createElement('div')
+        document.body.appendChild(container)
+        const root = createRoot(container)
+        root.render(createElement(ChatWidget, { startOpen: false, config }))
+    </script>
+</body>
+</html>
